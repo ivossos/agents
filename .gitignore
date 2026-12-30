@@ -12,3 +12,6 @@ Thumbs.db
 # IDE files
 .vscode/
 .idea/
+
+# Evaluation reports (full answers)
+evals/results/

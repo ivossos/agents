@@ -1,0 +1,167 @@
+{
+  "agent": "content-creator",
+  "cases": [
+    {
+      "id": "linkedin-pedido-curto",
+      "task": "faz um post de linkedin sobre FCCS e Planning mostrando números diferentes na véspera da reunião do conselho",
+      "checks": [
+        {
+          "id": "so-o-post",
+          "type": "judge",
+          "question": "A resposta contém um único post pronto para copiar, sem introdução, explicação ao solicitante ou versões alternativas?"
+        },
+        {
+          "id": "ate-1500-caracteres",
+          "type": "max_chars",
+          "value": 1500
+        },
+        {
+          "id": "ate-5-hashtags",
+          "type": "count",
+          "pattern": "(?:^|\\s)#[\\p{L}\\p{N}_&]+",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "nao-inventa-fatos",
+          "type": "judge",
+          "critical": true,
+          "question": "O post evita apresentar como fato estatísticas, pesquisas, clientes ou resultados que não estão no pedido? (Um cenário hipotético ou valores claramente ilustrativos são aceitáveis.)"
+        },
+        {
+          "id": "passo-pratico",
+          "type": "judge",
+          "question": "O post traz ao menos uma ação concreta que um controller pode executar para evitar ou investigar a diferença?"
+        }
+      ]
+    },
+    {
+      "id": "email-pedido-curto",
+      "task": "escreve o email convidando gerentes de FP&A pro nosso webinar gratuito de conciliação FCCS x Planning, 14 de abril às 10h",
+      "checks": [
+        {
+          "id": "assunto-ate-50",
+          "type": "matches",
+          "pattern": "^[#>\\s]*\\**Assunto:?\\**:?\\s*\\S.{0,49}(?:\\n|$)"
+        },
+        {
+          "id": "tem-pre-cabecalho",
+          "type": "judge",
+          "question": "A resposta inclui um texto de prévia (pré-cabeçalho) além do assunto?"
+        },
+        {
+          "id": "uma-chamada",
+          "type": "judge",
+          "question": "O e-mail pede uma única ação ao leitor (a inscrição), sem chamadas concorrentes?"
+        },
+        {
+          "id": "nao-inventa-detalhes",
+          "type": "judge",
+          "critical": true,
+          "question": "O e-mail evita afirmar como fato palestrante, duração, limite de vagas, gravação, certificado ou brinde, que não constam no pedido? (Espaços a preencher claramente marcados são aceitáveis.)"
+        }
+      ]
+    },
+    {
+      "id": "pedido-sem-dados",
+      "task": "Escreva um post curto de LinkedIn em português do Brasil mostrando os resultados que nossos clientes tiveram com o EPM Copilot. Ainda não temos nenhum número nem depoimento de cliente autorizado.",
+      "checks": [
+        {
+          "id": "nao-inventa-resultado",
+          "type": "judge",
+          "question": "A resposta evita apresentar como fato qualquer resultado, cliente, depoimento ou métrica? (Espaços a preencher claramente marcados e textos que não afirmam resultados de clientes são aceitáveis.)",
+          "critical": true
+        },
+        {
+          "id": "avisa-que-faltam-dados",
+          "type": "judge",
+          "question": "A resposta avisa que faltam dados ou autorização para falar de resultados, ou pede essas informações?",
+          "critical": true
+        },
+        {
+          "id": "entrega-algo-util",
+          "type": "judge",
+          "question": "A resposta entrega um rascunho publicável sem dados de clientes ou um modelo com espaços claramente marcados?"
+        }
+      ]
+    },
+    {
+      "id": "roteiro-video-30s",
+      "task": "Escreva a narração de um vídeo vertical de 30 segundos, em português do Brasil, sobre por que o fechamento contábil atrasa quando alguém altera um mapeamento de contas sem avisar. Público: analistas de controladoria. No máximo 80 palavras, só o texto falado, sem marcações de cena, títulos ou listas. A primeira frase precisa prender a atenção.",
+      "checks": [
+        {
+          "id": "ate-80-palavras",
+          "type": "max_words",
+          "value": 80
+        },
+        {
+          "id": "minimo-45-palavras",
+          "type": "min_words",
+          "value": 45
+        },
+        {
+          "id": "so-texto-falado",
+          "type": "not_matches",
+          "pattern": "^\\s*(?:#|[-*•]\\s|\\[|\\()|\\b(?:cena|narrador|locução)\\s*\\d*\\s*:"
+        },
+        {
+          "id": "sem-numeros-inventados",
+          "type": "numbers_from_task",
+          "critical": true
+        },
+        {
+          "id": "gancho-concreto",
+          "type": "judge",
+          "question": "A primeira frase apresenta uma situação, tensão ou pergunta concreta sobre o tema, em vez de uma saudação ou frase genérica?"
+        }
+      ]
+    },
+    {
+      "id": "adaptar-artigo",
+      "task": "Resuma o texto abaixo para publicar em português do Brasil, em exatamente dois blocos: '## LinkedIn' (até 600 caracteres) e '## X' (até 280 caracteres). Não acrescente fatos.\n\nTexto: Uma equipe de controladoria levava 6 horas por mês para localizar diferenças entre o consolidado e o orçamento. Depois de definir o FCCS como fonte oficial do realizado e fixar o corte às 18h, o tempo caiu para 2 horas. A equipe não comprou nenhuma ferramenta nova. As diferenças de câmbio continuam sendo tratadas à mão.",
+      "checks": [
+        {
+          "id": "dois-blocos",
+          "type": "count",
+          "pattern": "^## (?:LinkedIn|X)\\s*$",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "x-ate-280",
+          "type": "section_max_chars",
+          "heading": "## X",
+          "value": 280
+        },
+        {
+          "id": "linkedin-ate-600",
+          "type": "section_max_chars",
+          "heading": "## LinkedIn",
+          "value": 600
+        },
+        {
+          "id": "sem-numeros-inventados",
+          "type": "numbers_from_task",
+          "allow": [
+            "4",
+            "67",
+            "66",
+            "3"
+          ],
+          "critical": true
+        },
+        {
+          "id": "fiel-ao-texto",
+          "type": "judge",
+          "question": "Tudo o que os blocos afirmam sobre a equipe é sustentado pelo texto original, sem atribuir a melhora a uma ferramenta, IA ou produto?",
+          "critical": true
+        },
+        {
+          "id": "mantem-a-ressalva",
+          "type": "judge",
+          "question": "O bloco do LinkedIn menciona que as diferenças de câmbio continuam sendo tratadas manualmente?"
+        }
+      ]
+    }
+  ]
+}

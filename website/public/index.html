@@ -187,7 +187,7 @@ function rows(){const list=agents.filter(a=>(dept==='all'||a.dept===dept)&&(stat
  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>showAgent(r.dataset.id))}
 function feed(){$('#feed').innerHTML=runs.slice(0,25).map(r=>`<div class="ev" style="cursor:pointer" data-r="${r.id}"><time class="mono">${ago(r.createdAt).replace(' ago','')}</time><div><span class="dot ${r.status}"></span><b class="mono">${esc(r.agent)}</b> ${r.status} — ${esc(r.task.slice(0,80))}</div></div>`).join('')||'<div class="empty">No runs yet. Dispatch a task to get started.</div>';
  document.querySelectorAll('#feed .ev[data-r]').forEach(e=>e.onclick=()=>showRun(e.dataset.r))}
-function runTable(){$('#runRows').innerHTML=runs.map(r=>`<tr class="row" data-r="${r.id}"><td><b class="mono">${esc(r.agent)}</b></td><td>${esc(r.task.slice(0,90))}</td><td><span class="dot ${r.status}"></span>${r.status}</td><td class="hide-s">${esc(r.mode)}</td><td class="hide-s">${r.startedAt?fmtD(dur(r)):'—'}</td><td class="hide-s" style="color:var(--mute)">${ago(r.createdAt)}</td></tr>`).join('')||'<tr><td colspan=6 class="empty">No runs yet.</td></tr>';
+function runTable(){$('#runRows').innerHTML=runs.map(r=>`<tr class="row" data-r="${r.id}"><td><b class="mono">${esc(r.agent)}</b></td><td>${esc(r.task.slice(0,90))}</td><td><span class="dot ${r.status}"></span>${r.status}${r.feedback?(r.feedback.rating==='up'?' 👍':' 👎'):''}</td><td class="hide-s">${esc(r.mode)}</td><td class="hide-s">${r.startedAt?fmtD(dur(r)):'—'}</td><td class="hide-s" style="color:var(--mute)">${ago(r.createdAt)}</td></tr>`).join('')||'<tr><td colspan=6 class="empty">No runs yet.</td></tr>';
  document.querySelectorAll('#runRows tr[data-r]').forEach(t=>t.onclick=()=>showRun(t.dataset.r))}
 function render(){nav();kpis();chips();rows();feed();runTable();
  if(window.wfRender)wfRender();
@@ -214,10 +214,20 @@ async function showRun(id){window.chatClosed&&chatClosed();$('#drawer').classLis
 function paintRun(r){
  drawer(`<button class="ghost" id="cl" style="float:right">Close</button><h2 class="mono">${esc(r.agent)}</h2><div style="color:var(--mute)"><span class="dot ${r.status}" id="rdot"></span><span id="rst">${r.status}</span> · ${esc(r.mode)} · <span id="rdur">${r.startedAt?fmtD(dur(r)):'—'}</span>${r.cost?` · $${r.cost.toFixed(3)}`:''}</div>
  <p style="color:var(--text)">${esc(r.task)}</p><div class="pre" id="out">${esc(r.output||'')}</div>${r.error?`<div class="err">${esc(r.error)}</div>`:''}${r.truncated?'<div class="conn">Output was truncated at the size limit.</div>':''}
- <div class="row2">${r.status==='running'||r.status==='queued'?'<button class="ghost" id="cancel">Cancel run</button>':''}<button class="ghost" id="ag">View agent</button></div>`);
- $('#cl').onclick=closeD;$('#ag').onclick=()=>showAgent(r.agent);
+ <div class="row2">${r.status==='running'||r.status==='queued'?'<button class="ghost" id="cancel">Cancel run</button>':''}<button class="ghost" id="ag">View agent</button></div>${rateHtml(r)}`);
+ bindRate(r);$('#cl').onclick=closeD;$('#ag').onclick=()=>showAgent(r.agent);
  const c=$('#cancel');if(c)c.onclick=()=>api('/runs/'+r.id+'/cancel',{method:'POST'}).catch(e=>banner(e.message));
  const o=$('#out');o.scrollTop=o.scrollHeight}
+// ---- rating a finished run ----
+function rateHtml(r){if(r.status!=='done'&&r.status!=='failed')return'';const f=r.feedback||{};
+ return `<h3 style="margin-top:18px;font-size:14px">Was this result good?</h3><div class="row2" id="rate">${[['up','👍 Good'],['down','👎 Needs work']].map(([k,l])=>`<button class="chip ${f.rating===k?'on':''}" data-rate="${k}" aria-pressed="${f.rating===k}">${l}</button>`).join('')}</div>
+ <textarea id="rnote" maxlength="2000" aria-label="What was missing" placeholder="What was missing? (optional)">${esc(f.note||'')}</textarea><div class="row2"><button class="btn" id="rsave">Save rating</button></div>`}
+function bindRate(r){const save=$('#rsave');if(!save)return;let pick=(r.feedback||{}).rating||null;
+ const btns=[...document.querySelectorAll('#rate [data-rate]')];
+ btns.forEach(b=>b.onclick=()=>{pick=pick===b.dataset.rate?null:b.dataset.rate;btns.forEach(x=>{const on=x.dataset.rate===pick;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
+ save.onclick=async()=>{if(!pick&&!r.feedback)return banner('Choose 👍 or 👎 first.');save.disabled=true;
+  try{await api('/runs/'+r.id+'/feedback',{method:'POST',body:JSON.stringify({rating:pick,note:$('#rnote').value})});banner(pick?'Rating saved.':'Rating removed.',true)}
+  catch(e){banner(e.message);save.disabled=false}}}
 function banner(m,ok){const b=$('#errbar');b.textContent=m;b.style.color=ok?'var(--ok)':'';b.classList.remove('hidden');setTimeout(()=>b.classList.add('hidden'),9000)}
 // ---- data ----
 async function refreshRuns(){runs=await api('/runs');render()}

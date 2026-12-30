@@ -5,7 +5,8 @@
   "description": "Control center + agent library for Contains Studio",
   "scripts": {
     "start":          "node website/server.js",
-    "test":           "node scripts/test-agent-parser.js",
+    "test":           "node scripts/test-agent-parser.js && node --test scripts/test-eval.js scripts/test-feedback.js",
+    "eval":           "node scripts/eval-agent.js",
     "build:showcase": "node scripts/build-showcase.js"
   },
   "engines": { "node": ">=18" }

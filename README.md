@@ -206,6 +206,22 @@ Some agents trigger automatically in specific contexts:
 - **whimsy-injector** - After UI/UX changes
 - **experiment-tracker** - When feature flags are added
 
+## 🔁 Improving an Agent
+
+1. **Rate results.** Open a finished run in the Control Center, choose 👍 or 👎 and say what was missing.
+2. **Turn a real failure into a case.** Add it to `evals/cases/<agent>.json`. Mark a check `critical` when it must never get worse.
+3. **Edit the prompt**, then compare it with the committed version on the same cases:
+
+```bash
+npm run eval -- content-creator                # working copy vs. HEAD
+npm run eval -- content-creator --base main    # vs. another branch, tag or commit
+npm run eval -- content-creator --measure      # only score the current prompt
+```
+
+The new prompt is `APPROVED` when it gains at least 3 points and no critical check gets worse. Otherwise it is `REJECTED` or `INCONCLUSIVE`. Each case runs 3 times per version (`--runs`) because answers vary; with fewer than 3 it can never be approved.
+
+Every evaluation calls the `claude` CLI and costs money; the cost is printed at the end. Agents run without tools, so this measures the prompt and not tool use. Full answers and the judge's reasons go to `evals/results/` (not committed).
+
 ## 💡 Best Practices
 
 1. **Let agents work together** - Many tasks benefit from multiple agents

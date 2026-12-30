@@ -244,6 +244,17 @@ http.createServer(async (req, res) => {
         const r = runs.find(x => x.id === m[1]); if (!r) return json(res, 404, { error: 'Not found' });
         cancelRun(r); return json(res, 200, brief(r));
       }
+      // Human rating of a finished run; { rating: null } clears it.
+      if ((m = p.match(/^\/api\/runs\/(\w+)\/feedback$/)) && req.method === 'POST') {
+        const r = runs.find(x => x.id === m[1]); if (!r) return json(res, 404, { error: 'Not found' });
+        const b = await body(req);
+        if (!b || !['up', 'down', null].includes(b.rating)) return json(res, 400, { error: 'rating must be "up", "down" or null' });
+        if (b.note !== undefined && typeof b.note !== 'string') return json(res, 400, { error: 'note must be text' });
+        if (r.status !== 'done' && r.status !== 'failed') return json(res, 409, { error: 'Only finished runs can be rated' });
+        if (b.rating) r.feedback = { rating: b.rating, note: (b.note || '').trim().slice(0, 2000), at: Date.now() };
+        else delete r.feedback;
+        save(); emit('run', { ...brief(r), feedback: r.feedback || null }); return json(res, 200, brief(r));
+      }
       // ---- chat: a conversation is a chain of runs that share one Claude session ----
       if (p === '/api/chat' && req.method === 'POST') {
         const b = await body(req);
